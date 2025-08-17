@@ -1,0 +1,44 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch Flask App",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/app.py",
+            "console": "integratedTerminal",
+            "env": {
+                "FLASK_ENV": "development",
+                "FLASK_DEBUG": "1"
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Launch VPN Server",
+            "type": "java",
+            "request": "launch",
+            "mainClass": "VPNServer",
+            "projectName": "custom-vpn-project",
+            "classpath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/sqlite-jdbc-3.42.0.0.jar",
+                "${workspaceFolder}/src"
+            ],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Launch VPN Client",
+            "type": "java",
+            "request": "launch",
+            "mainClass": "VPNClientGUI",
+            "projectName": "custom-vpn-project",
+            "classpath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/sqlite-jdbc-3.42.0.0.jar",
+                "${workspaceFolder}/src"
+            ],
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

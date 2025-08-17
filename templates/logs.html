@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN Logs - Activity Monitor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>VPN Dashboard</h1>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <a href="/logs" class="nav-link active">
+                        <i class="fas fa-list-alt"></i>
+                        Logs
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="logs-header">
+                <h2>VPN Activity Logs</h2>
+                <div class="logs-controls">
+                    <button class="btn btn-refresh" onclick="refreshAllLogs()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh All
+                    </button>
+                    <button class="btn btn-clear" onclick="clearLogs()">
+                        <i class="fas fa-trash"></i>
+                        Clear Logs
+                    </button>
+                </div>
+            </div>
+
+            <div class="logs-container">
+                <!-- Server Logs -->
+                <div class="log-section">
+                    <div class="log-header">
+                        <h3>
+                            <i class="fas fa-server"></i>
+                            Server Logs
+                        </h3>
+                        <div class="log-actions">
+                            <button class="btn btn-sm btn-refresh" onclick="refreshServerLogs()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-clear" onclick="clearServerLogs()">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="log-content" id="server-logs">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Loading server logs...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client Logs -->
+                <div class="log-section">
+                    <div class="log-header">
+                        <h3>
+                            <i class="fas fa-user-shield"></i>
+                            Client Logs
+                        </h3>
+                        <div class="log-actions">
+                            <button class="btn btn-sm btn-refresh" onclick="refreshClientLogs()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-clear" onclick="clearClientLogs()">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="log-content" id="client-logs">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Loading client logs...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Notification Toast -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/logs.js') }}"></script>
+</body>
+</html>

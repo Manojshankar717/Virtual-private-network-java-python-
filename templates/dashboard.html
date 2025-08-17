@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN Dashboard - Secure Connection Manager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Floating Elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-glow">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h1 class="glitch-title" data-text="VPNDASH">VPN<span class="neon-text">DASH</span></h1>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link active">
+                        <i class="fas fa-home"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                    <a href="/logs" class="nav-link">
+                        <i class="fas fa-list-alt"></i>
+                        <span class="nav-text">Logs</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="header-scanner"></div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Status Cards -->
+            <div class="status-section">
+                <div class="status-card server-status cyber-card">
+                    <div class="card-glow"></div>
+                    <div class="status-icon">
+                        <div class="icon-halo"></div>
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="status-info">
+                        <h3>VPN Server</h3>
+                        <p class="status-text" id="server-status">Checking...</p>
+                    </div>
+                    <div class="status-actions">
+                        <button class="btn btn-start cyber-btn" id="start-server" onclick="startServer()">
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-play"></i>
+                            <span>Start</span>
+                        </button>
+                        <button class="btn btn-stop cyber-btn" id="stop-server" onclick="stopServer()" disabled>
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-stop"></i>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-card client-status cyber-card">
+                    <div class="card-glow"></div>
+                    <div class="status-icon">
+                        <div class="icon-halo"></div>
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="status-info">
+                        <h3>VPN Client</h3>
+                        <p class="status-text" id="client-status">Checking...</p>
+                    </div>
+                    <div class="status-actions">
+                        <button class="btn btn-start cyber-btn" id="start-client" onclick="startClient()">
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-play"></i>
+                            <span>Start</span>
+                        </button>
+                        <button class="btn btn-stop cyber-btn" id="stop-client" onclick="stopServer()" disabled>
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-stop"></i>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-section">
+                <div class="stat-card cyber-stat">
+                    <div class="stat-glow"></div>
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Connection Status</h4>
+                        <p class="stat-value" id="connection-status">Disconnected</p>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card cyber-stat">
+                    <div class="stat-glow"></div>
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Uptime</h4>
+                        <p class="stat-value" id="uptime">00:00:00</p>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card cyber-stat">
+                    <div class="stat-glow"></div>
+                    <div class="stat-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Log Entries</h4>
+                        <p class="stat-value" id="log-count">0</p>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <button class="btn btn-refresh cyber-btn" onclick="refreshLogs()">
+                        <div class="btn-glow"></div>
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+                <div class="activity-list" id="activity-list">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Loading recent activity...
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Notification Toast -->
+        <div class="toast" id="toast">
+            <div class="toast-content">
+                <i class="toast-icon"></i>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

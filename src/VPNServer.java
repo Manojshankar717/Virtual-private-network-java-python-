@@ -131,13 +131,13 @@ public class VPNServer extends JFrame {
 
     private void encryptAndSendData(byte[] data, SecretKey secretKey, Socket socket) {
         try {
-            Cipher cipher = Cipher.getInstance("AES");
+            Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
             cipher.init(Cipher.ENCRYPT_MODE, secretKey);
             byte[] encryptedBytes = cipher.doFinal(data);
 
-            try (OutputStream outputStream = socket.getOutputStream();
-                 CipherOutputStream cipherOutputStream = new CipherOutputStream(outputStream, cipher)) {
-                cipherOutputStream.write(encryptedBytes);
+            try (OutputStream outputStream = socket.getOutputStream()) {
+                outputStream.write(encryptedBytes);
+                outputStream.flush();
             }
         } catch (Exception e) {
             throw new RuntimeException("Error encrypting and sending data", e);

@@ -3,7 +3,6 @@ import java.awt.*;
 import java.io.*;
 import java.net.Socket;
 import javax.crypto.Cipher;
-import javax.crypto.CipherInputStream;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import java.sql.Connection;
@@ -80,7 +79,8 @@ public class VPNClientGUI extends JFrame {
             preparedStatement.setString(1, message);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            logError("Error inserting log message into the database: " + e.getMessage());
+            // Log the error without calling logError again to prevent recursion
+            System.err.println("Error inserting log message into the database: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -102,17 +102,14 @@ public class VPNClientGUI extends JFrame {
 
             log("Receiving encrypted data from the server...");
             InputStream inputStream = socket.getInputStream();
-            Cipher cipher = Cipher.getInstance("AES");
-            cipher.init(Cipher.DECRYPT_MODE, secretKey);
-            CipherInputStream cipherInputStream = new CipherInputStream(inputStream, cipher);
-
-            byte[] gifBytes = cipherInputStream.readAllBytes();
+            
+            // Read all encrypted bytes first
+            byte[] encryptedBytes = inputStream.readAllBytes();
             log("Received encrypted GIF data from the server.");
 
             log("Decrypting data and displaying GIF...");
-            displayDecryptedGIF(gifBytes, secretKey);
+            displayDecryptedGIF(encryptedBytes, secretKey);
 
-            cipherInputStream.close();
             outputStream.close();
             socket.close();
         } catch (Exception e) {
@@ -123,7 +120,7 @@ public class VPNClientGUI extends JFrame {
 
     private void displayDecryptedGIF(byte[] gifBytes, SecretKey secretKey) {
         try {
-            Cipher cipher = Cipher.getInstance("AES");
+            Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
             cipher.init(Cipher.DECRYPT_MODE, secretKey);
             byte[] decryptedBytes = cipher.doFinal(gifBytes);
 
@@ -145,47 +142,18 @@ public class VPNClientGUI extends JFrame {
         }
     }
 
-    private boolean insertIntoDatabase = true; // Flag to control recursive calls
-
-    private void insertLogIntoDatabase(String message) {
-        if (insertIntoDatabase) {
-            String insertLogQuery = "INSERT INTO client_logs (log_message, timestamp) VALUES (?, CURRENT_TIMESTAMP)";
-            try (PreparedStatement preparedStatement = connection.prepareStatement(insertLogQuery)) {
-                preparedStatement.setString(1, message);
-                preparedStatement.executeUpdate();
-            } catch (SQLException e) {
-                logError("Error inserting log message into the database: " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
-    }
-
-    // Modify the log and logError methods
     private void log(String message) {
         String logMessage = "[INFO][" + LocalTime.now() + "] " + message;
         logArea.append(logMessage + "\n");
         logArea.setCaretPosition(logArea.getDocument().getLength());
-        insertLogIntoDatabase(logMessage);  // Insert log message into the database
+        insertLogMessage(logMessage);  // Insert log message into the database
     }
 
     private void logError(String message) {
         String errorMessage = "[ERROR][" + LocalTime.now() + "] " + message;
         logArea.append(errorMessage + "\n");
         logArea.setCaretPosition(logArea.getDocument().getLength());
-        insertIntoDatabase = false; // Disable database insertion to prevent recursion
-        insertLogIntoDatabase(errorMessage);
-        insertIntoDatabase = true; // Re-enable database insertion
-    }
-
-    private void insertLogIntoDatabaseWithoutError(String message) {
-        String insertLogQuery = "INSERT INTO client_logs (log_message, timestamp) VALUES (?, CURRENT_TIMESTAMP)";
-        try (PreparedStatement preparedStatement = connection.prepareStatement(insertLogQuery)) {
-            preparedStatement.setString(1, message);
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            logError("Error inserting log message into the database: " + e.getMessage());
-            e.printStackTrace();
-        }
+        insertLogMessage(errorMessage);  // Insert error message into the database
     }
 
     public static void main(String[] args) {
